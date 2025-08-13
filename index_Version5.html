@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPDB SMK INTERAKSI MANUSIA KOMPUTER</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fa; }
+    .container { max-width: 560px; margin: 40px auto; background: #fff; border-radius: 9px; box-shadow: 0 2px 18px rgba(0,0,0,0.07); padding: 32px 20px; }
+    h2 { margin-top: 0; color: #1a237e; }
+    label { font-weight: bold; }
+    input, button, select, textarea { padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #cfd8dc; width: 100%; font-size: 1.05rem; }
+    button { background: #43a047; color: #fff; border: none; cursor: pointer; font-weight: bold;}
+    .success { background: #c8e6c9; border-left: 5px solid #388e3c; padding: 12px; border-radius:8px; margin-bottom:16px;}
+    .info { background: #e0f2f1; border-left: 5px solid #43a047; padding:8px; border-radius:6px; margin-bottom:10px;}
+    .danger { background: #ffcdd2; border-left: 5px solid #e53935; padding:8px; border-radius:6px; color:#b71c1c; margin-bottom:10px;}
+    table { width:100%; border-collapse:collapse;}
+    th,td { text-align:left; padding:5px 8px;}
+    th { background:#ededed;}
+    .btn-red { background:#e53935 !important;}
+    .btn-green { background:#388e3c !important;}
+    .hidden {display:none;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>PPDB SMK INTERAKSI MANUSIA KOMPUTER</h2>
+    <div id="loginBox">
+      <div class="info">Login dengan NIK untuk mengisi atau melihat status pendaftaran.</div>
+      <label>NIK:</label>
+      <input type="text" id="nikLogin" autocomplete="off" />
+      <button onclick="loginSiswa()">Login</button>
+    </div>
+
+    <form id="formulirBox" class="hidden" onsubmit="simpanData();return false;">
+      <div class="info hidden" id="formInfo"></div>
+      <label>Nama Lengkap:</label>
+      <input type="text" id="nama" required>
+      <label>Tempat Lahir:</label>
+      <input type="text" id="tempat" required>
+      <label>Tanggal Lahir:</label>
+      <input type="date" id="tanggal" required>
+      <label>Jenis Kelamin:</label>
+      <select id="jk" required>
+        <option value="">Pilih</option>
+        <option value="Laki-laki">Laki-laki</option>
+        <option value="Perempuan">Perempuan</option>
+      </select>
+      <label>Alamat:</label>
+      <textarea id="alamat" required></textarea>
+      <label>Nomor HP:</label>
+      <input type="text" id="hp" required>
+      <label>Email:</label>
+      <input type="email" id="email" required>
+      <label>Asal Sekolah:</label>
+      <input type="text" id="sekolah" required>
+      <button type="submit">Simpan Data</button>
+    </form>
+
+    <div id="hasilBox" class="hidden">
+      <h3>Data Anda</h3>
+      <table id="tabelData"></table>
+      <div id="statusKelulusan"></div>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <script>
+    let nikAktif = null;
+    function loginSiswa() {
+      const nik = document.getElementById('nikLogin').value.trim();
+      if (!nik) { alert("NIK wajib diisi!"); return; }
+      nikAktif = nik;
+      tampilkanDataSiswa();
+    }
+    function tampilkanDataSiswa() {
+      document.getElementById('loginBox').classList.add('hidden');
+      let data = ambilDataSiswa(nikAktif);
+      if (data) {
+        document.getElementById('formulirBox').classList.add('hidden');
+        tampilkanHasil(data);
+      } else {
+        // kosongkan form
+        document.getElementById('formulirBox').classList.remove('hidden');
+        document.getElementById('hasilBox').classList.add('hidden');
+        document.getElementById('formInfo').classList.add('hidden');
+        document.getElementById('nama').value = "";
+        document.getElementById('tempat').value = "";
+        document.getElementById('tanggal').value = "";
+        document.getElementById('jk').value = "";
+        document.getElementById('alamat').value = "";
+        document.getElementById('hp').value = "";
+        document.getElementById('email').value = "";
+        document.getElementById('sekolah').value = "";
+      }
+    }
+    function ambilDataSiswa(nik) {
+      const semua = JSON.parse(localStorage.getItem("dataSiswa")||"{}");
+      return semua[nik]||null;
+    }
+    function simpanData() {
+      const nama = document.getElementById('nama').value.trim();
+      const tempat = document.getElementById('tempat').value.trim();
+      const tanggal = document.getElementById('tanggal').value;
+      const jk = document.getElementById('jk').value;
+      const alamat = document.getElementById('alamat').value.trim();
+      const hp = document.getElementById('hp').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const sekolah = document.getElementById('sekolah').value.trim();
+      if (!nama||!tempat||!tanggal||!jk||!alamat||!hp||!email||!sekolah) {
+        document.getElementById('formInfo').classList.remove('hidden');
+        document.getElementById('formInfo').textContent = "Semua kolom wajib diisi!";
+        return;
+      } else {
+        document.getElementById('formInfo').classList.add('hidden');
+      }
+      let semua = JSON.parse(localStorage.getItem("dataSiswa")||"{}");
+      semua[nikAktif] = {nik:nikAktif, nama, tempat, tanggal, jk, alamat, hp, email, sekolah};
+      localStorage.setItem("dataSiswa", JSON.stringify(semua));
+      tampilkanHasil(semua[nikAktif]);
+      document.getElementById('formulirBox').classList.add('hidden');
+    }
+    function tampilkanHasil(data) {
+      let tbl = `
+        <tr><th>NIK</th><td>${data.nik}</td></tr>
+        <tr><th>Nama</th><td>${data.nama}</td></tr>
+        <tr><th>Tempat, Tanggal Lahir</th><td>${data.tempat}, ${data.tanggal}</td></tr>
+        <tr><th>Jenis Kelamin</th><td>${data.jk}</td></tr>
+        <tr><th>Alamat</th><td>${data.alamat}</td></tr>
+        <tr><th>No HP</th><td>${data.hp}</td></tr>
+        <tr><th>Email</th><td>${data.email}</td></tr>
+        <tr><th>Asal Sekolah</th><td>${data.sekolah}</td></tr>
+      `;
+      document.getElementById('tabelData').innerHTML = tbl;
+      tampilkanStatusKelulusan(data.nik);
+      document.getElementById('hasilBox').classList.remove('hidden');
+    }
+    function tampilkanStatusKelulusan(nik) {
+      const kelulusan = JSON.parse(localStorage.getItem("kelulusan")||"{}");
+      let s = "";
+      if (typeof kelulusan[nik] === "undefined") {
+        s = `<div class="info">Status kelulusan Anda sedang diproses oleh admin.</div>`;
+      } else if (kelulusan[nik]) {
+        s = `<div class="success"><b>SELAMAT!</b> Anda dinyatakan <b>LULUS</b> seleksi PPDB.</div>`;
+      } else {
+        s = `<div class="danger"><b>Mohon Maaf</b>, Anda <b>TIDAK LULUS</b> seleksi PPDB.</div>`;
+      }
+      document.getElementById('statusKelulusan').innerHTML = s;
+    }
+    function logout() {
+      nikAktif = null;
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('formulirBox').classList.add('hidden');
+      document.getElementById('hasilBox').classList.add('hidden');
+      document.getElementById('nikLogin').value = "";
+    }
+    // Jika reload, selalu ke halaman login
+    window.onload = logout;
+  </script>
+</body>
+</html>

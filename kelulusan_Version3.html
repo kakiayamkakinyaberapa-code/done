@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel Admin Kelulusan PPDB</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fa; }
+    .panel { max-width: 700px; margin: 40px auto; background: #fff; border-radius: 9px; box-shadow: 0 2px 18px rgba(0,0,0,0.07); padding: 32px 20px; }
+    h2 { margin-top: 0; color: #1a237e; }
+    table { width:100%; border-collapse:collapse; margin:18px 0;}
+    th,td { text-align:left; padding:6px 10px;}
+    th { background:#ededed;}
+    button { padding:6px 14px; border-radius:5px; border:none; font-weight:bold; color:#fff; cursor:pointer; }
+    .btn-lulus { background:#43a047; }
+    .btn-tidak { background:#e53935; }
+    .success { color:#388e3c; }
+    .danger { color:#b71c1c; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>Panel Admin: Penetapan Kelulusan Siswa</h2>
+    <div id="daftarSiswa"></div>
+  </div>
+  <script>
+    function tampilkanDaftar() {
+      let data = JSON.parse(localStorage.getItem("dataSiswa")||"{}");
+      let kelulusan = JSON.parse(localStorage.getItem("kelulusan")||"{}");
+      let html = "";
+      let keys = Object.keys(data);
+      if (!keys.length) {
+        html = "<p>Belum ada data siswa.</p>";
+      } else {
+        html = `<table border="1">
+          <tr>
+            <th>NIK</th><th>Nama</th><th>Sekolah</th><th>Status</th><th>Aksi</th>
+          </tr>`;
+        keys.forEach(nik=>{
+          let s = data[nik];
+          let status = typeof kelulusan[nik]==="undefined" ? "<span>-</span>" : (kelulusan[nik]?'<span class="success">Lulus</span>':'<span class="danger">Tidak Lulus</span>');
+          html += `<tr>
+            <td>${nik}</td>
+            <td>${s.nama}</td>
+            <td>${s.sekolah}</td>
+            <td id="status-${nik}">${status}</td>
+            <td>
+              <button class="btn-lulus" onclick="setLulus('${nik}',true)">Lulus</button>
+              <button class="btn-tidak" onclick="setLulus('${nik}',false)">Tidak Lulus</button>
+            </td>
+          </tr>`;
+        });
+        html += "</table>";
+      }
+      document.getElementById('daftarSiswa').innerHTML = html;
+    }
+    function setLulus(nik, status) {
+      let kelulusan = JSON.parse(localStorage.getItem("kelulusan")||"{}");
+      kelulusan[nik] = status;
+      localStorage.setItem("kelulusan", JSON.stringify(kelulusan));
+      tampilkanDaftar();
+    }
+    tampilkanDaftar();
+  </script>
+</body>
+</html>
